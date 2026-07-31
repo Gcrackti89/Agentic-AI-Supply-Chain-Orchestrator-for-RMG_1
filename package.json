@@ -1,0 +1,15 @@
+{
+  "name": "agentic-ai-supply-chain-orchestrator",
+  "version": "1.0.0",
+  "description": "Agentic AI Supply Chain Orchestrator for RMG",
+  "scripts": {
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:backend": "python -m uvicorn backend.main:app --reload --port 8000",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "start": "npm run start --prefix frontend",
+    "build": "npm run build --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.4"
+  }
+}

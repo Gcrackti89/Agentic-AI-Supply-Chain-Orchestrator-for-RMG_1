@@ -1,0 +1,24 @@
+agentic-supply-chain/
+├── frontend/                 # Next.js Dashboard
+│   ├── app/
+│   │   ├── page.js          # Main Dashboard
+│   │   ├── agents/          # Agents Page
+│   │   └── api/             # API Routes
+│   ├── components/
+│   │   ├── AgentCard.js
+│   │   ├── ActivityFeed.js
+│   │   └── MetricsChart.js
+│   ├── public/
+│   └── package.json
+│
+├── backend/                  # FastAPI + AI Agents
+│   ├── main.py              # API Server
+│   ├── agents/
+│   │   ├── procurement_agent.py
+│   │   ├── production_agent.py
+│   │   └── logistics_agent.py
+│   ├── models/
+│   ├── services/
+│   └── requirements.txt
+│
+└── README.md
