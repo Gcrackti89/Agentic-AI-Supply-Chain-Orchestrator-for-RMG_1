@@ -20,11 +20,11 @@ app.add_middleware(
 # Global Simulation State
 STATE = {
     "digital_twin": [
-        {"id": 1, "name": "Line 1 - Cutting", "status": "Running", "efficiency": 89, "temp": 68, "speed": 95, "error_rate": 0.8, "vibration": 14},
-        {"id": 2, "name": "Line 2 - Sewing A", "status": "Running", "efficiency": 92, "temp": 71, "speed": 100, "error_rate": 1.1, "vibration": 18},
-        {"id": 3, "name": "Line 3 - Sewing B", "status": "Running", "efficiency": 74, "temp": 84, "speed": 80, "error_rate": 4.2, "vibration": 42},
-        {"id": 4, "name": "Line 4 - Finishing", "status": "Running", "efficiency": 95, "temp": 65, "speed": 105, "error_rate": 0.5, "vibration": 11},
-        {"id": 5, "name": "Line 5 - Packaging", "status": "Running", "efficiency": 91, "temp": 67, "speed": 98, "error_rate": 0.7, "vibration": 12},
+        {"id": 1, "name": "Line 1 - Cutting", "status": "Running", "efficiency": 89, "temp": 36, "speed": 95, "error_rate": 0.8, "vibration": 2.4},
+        {"id": 2, "name": "Line 2 - Sewing A", "status": "Running", "efficiency": 92, "temp": 38, "speed": 100, "error_rate": 1.1, "vibration": 3.1},
+        {"id": 3, "name": "Line 3 - Sewing B", "status": "Running", "efficiency": 74, "temp": 46, "speed": 80, "error_rate": 4.2, "vibration": 7.8},
+        {"id": 4, "name": "Line 4 - Finishing", "status": "Running", "efficiency": 95, "temp": 35, "speed": 105, "error_rate": 0.5, "vibration": 2.0},
+        {"id": 5, "name": "Line 5 - Packaging", "status": "Running", "efficiency": 91, "temp": 34, "speed": 98, "error_rate": 0.7, "vibration": 2.2},
     ],
     "blockchain": [
         {
@@ -39,28 +39,28 @@ STATE = {
     "negotiation": {
         "status": "Idle", # Idle, Negotiating, Completed
         "item": "Premium Cotton Fabric",
-        "current_bid": 240,
+        "current_bid": 224,
         "logs": [
-            "AI Agent proposed initial target: 200 BDT/meter",
-            "Supplier A rejected: minimum threshold 260 BDT/meter",
+            "Target price set by manager: 205 BDT/meter",
+            "Supplier A opening offer: 232 BDT/meter",
         ]
     },
     "carbon": {
-        "total_co2": 14250, # kg CO2
+        "total_co2": 1840, # kg CO2
         "reduction_rate": 12.4, # %
         "intensity": 2.1, # kg CO2 per garment
         "energy_mix": {"solar": 35, "grid": 65}
     },
     "predictive_maintenance": [
-        {"line_id": 3, "anomaly": "High Vibration & Temperature detected", "rul": 14.5, "recommended": "Replace belt & lubricate bearings"}
+        {"line_id": 3, "anomaly": "High Vibration & Temperature detected", "rul": 38, "recommended": "Replace belt & lubricate bearings"}
     ],
     "smart_contracts": [
-        {"id": "SC-9912", "party": "Fabric Co", "terms": "Quality > 95%, On-time Delivery", "payout": "15,000 USD", "status": "Pending Verification"}
+        {"id": "SC-9912", "party": "Fabric Co", "terms": "Quality > 95%, On-time Delivery", "payout": "4,250 USD", "status": "Pending Verification"}
     ],
     "rl_optimization": {
         "reward_history": [10, 25, 42, 60, 85, 95, 110, 118, 125, 128],
         "optimal_action": "Rerouted Shipment from Port Dhaka to Chittagong to minimize congestion delay",
-        "efficiency_gain": 18.5
+        "efficiency_gain": 6.8
     },
     "federated_learning": [
         {"node": "Dhaka Factory", "status": "Active", "weights_sent": True, "local_accuracy": 92.4},
@@ -71,8 +71,8 @@ STATE = {
         {
             "id": 1,
             "agent": "Procurement Agent",
-            "action": "Automatically ordered 5000m cotton from Supplier X",
-            "reason": "Predicted 15% price hike in next 2 weeks",
+            "action": "Prepared a 5,000 m cotton purchase order for Supplier X — awaiting approval",
+            "reason": "Forecast suggests a 4–6% price rise in the next 2 weeks (confidence 81%)",
             "type": "success",
             "time": "Just now"
         },
@@ -90,20 +90,20 @@ STATE = {
             "id": 101,
             "agent": "Procurement Agent",
             "title": "High-Value Material Order",
-            "description": "Approve $120,000 order for Premium Silk from Supplier Z? (AI Confidence: 94% due to upcoming shortage)",
+            "description": "Approve an $18,400 cotton order from Supplier Z? Cost is above the BDT 50,000 approval limit. Confidence 88%: stock covers only 6 production days.",
             "impact": "High"
         },
         {
             "id": 102,
             "agent": "Production Agent",
-            "title": "Halt Line 4 Production",
-            "description": "Halt Line 4? Defect rate exceeded 15% threshold in last hour. Maintenance required.",
+            "title": "Slow Line 3 and Inspect",
+            "description": "Line 3 defect rate is 4.2%, above the 3% limit, with high vibration. Confidence 91%. Slowing the line may delay order #ORD-8842 by about 2 hours.",
             "impact": "Critical"
         }
     ],
     "metrics": {
-        "ordersProcessed": 4320,
-        "costSaved": 1250000,
+        "ordersProcessed": 128,
+        "costSaved": 184500,
         "agentsActive": 6
     }
 }
@@ -133,6 +133,53 @@ class CommandRequest(BaseModel):
 @app.get("/")
 def read_root():
     return {"message": "Agentic AI Supply Chain Orchestrator Backend is running"}
+
+
+class ApprovalRequest(BaseModel):
+    agent: str
+    title: str
+    description: str
+    estimated_cost_bdt: float = 0
+
+@app.get("/api/state")
+def read_state():
+    """Current pilot state, used by the MCP server and other clients."""
+    return STATE
+
+@app.post("/api/approvals")
+def create_approval(req: ApprovalRequest):
+    """Create a pending human approval. Used by the MCP propose_action
+    tool: agents may propose, but only a human can approve or reject."""
+    risky = (
+        req.estimated_cost_bdt > 50000
+        or "halt" in req.title.lower()
+        or "stop" in req.title.lower()
+        or "quarantine" in req.title.lower()
+    )
+    approval = {
+        "id": int(time.time() * 1000) % 100000000,
+        "agent": req.agent,
+        "title": req.title,
+        "description": req.description,
+        "impact": "High" if risky else "Medium",
+    }
+    STATE["approvals"].insert(0, approval)
+    if len(STATE["approvals"]) > 5:
+        STATE["approvals"].pop()
+    STATE["activities"].insert(0, {
+        "id": int(time.time()),
+        "agent": req.agent,
+        "action": f"Proposed via MCP: {req.title}",
+        "reason": "Waiting for human approval in the Action Center",
+        "type": "warning",
+        "time": "Just now",
+    })
+    return {
+        "status": "pending_human_approval",
+        "requires_human_approval": True,
+        "approval_limit_bdt": 50000,
+        "approval": approval,
+    }
 
 @app.post("/api/command")
 def handle_command(cmd: CommandRequest):
@@ -198,12 +245,12 @@ def handle_command(cmd: CommandRequest):
         STATE["negotiation"] = {
             "status": "Negotiating",
             "item": "Premium Cotton Fabric" if "cotton" in text or "fabric" not in text else "Premium Silk Fabric",
-            "current_bid": 260,
+            "current_bid": 228,
             "logs": [
                 "AI Agent requested supply bids for order...",
-                "Supplier A offered 270 BDT/meter",
-                "Supplier B offered 265 BDT/meter",
-                "AI Agent countering with 245 BDT/meter..."
+                "Supplier A offered 232 BDT/meter",
+                "Supplier B offered 229 BDT/meter",
+                "AI Agent countering with 218 BDT/meter (target 205)..."
             ]
         }
         return {"response": "Negotiation initiated! You can view the live progress in the AI Agents tab."}
@@ -213,8 +260,8 @@ def handle_command(cmd: CommandRequest):
         for line in STATE["digital_twin"]:
             if line["id"] == 3:
                 line["status"] = "Maintenance"
-                line["temp"] = 65
-                line["vibration"] = 10
+                line["temp"] = 37
+                line["vibration"] = 2.8
                 # Clear predictive maintenance warning
                 STATE["predictive_maintenance"] = []
                 add_blockchain_block(
@@ -238,7 +285,7 @@ def handle_command(cmd: CommandRequest):
 
     elif "contract" in text or "smart" in text:
         contract = STATE["smart_contracts"][0]
-        contract["status"] = "Released Payout ($15,000 USD)"
+        contract["status"] = "Released Payout ($4,250 USD)"
         add_blockchain_block(
             "Smart Contract Executed",
             "Released payout to Fabric Co. (Conditions met: Quality 96.5%, Delivered on time)"
@@ -257,12 +304,14 @@ async def websocket_endpoint(websocket: WebSocket):
         initial_payload = {
             "type": "init",
             "activities": STATE["activities"],
-            "chartData": [{"time": f"10:0{i}", "price": random.randint(180, 220), "efficiency": random.randint(70, 95)} for i in range(10)],
+            "chartData": [{"time": f"10:0{i}", "price": random.randint(194, 214), "efficiency": random.randint(82, 93)} for i in range(10)],
             "agentsHealth": [
                 {"name": "Procurement Agent", "status": "Online", "cpu": 45, "confidence": 92},
                 {"name": "Production Agent", "status": "Online", "cpu": 68, "confidence": 88},
                 {"name": "Logistics Agent", "status": "Online", "cpu": 32, "confidence": 95},
                 {"name": "Quality Agent", "status": "Online", "cpu": 81, "confidence": 89},
+                {"name": "Negotiation Agent", "status": "Online", "cpu": 28, "confidence": 90},
+                {"name": "Sustainability Agent", "status": "Online", "cpu": 22, "confidence": 87},
             ],
             "digital_twin": STATE["digital_twin"],
             "blockchain": STATE["blockchain"],
@@ -282,39 +331,39 @@ async def websocket_endpoint(websocket: WebSocket):
         chart_time = 10
         
         while True:
-            await asyncio.sleep(4)
+            await asyncio.sleep(6)
             
             # Periodically fluctuate digital twin metrics for lines that are running
             for line in STATE["digital_twin"]:
                 if line["status"] == "Running":
-                    line["temp"] = max(50, min(100, line["temp"] + random.choice([-2, -1, 0, 1, 2, 3])))
-                    line["vibration"] = max(5, min(60, line["vibration"] + random.choice([-3, -1, 0, 1, 3])))
+                    line["temp"] = max(30, min(52, line["temp"] + random.choice([-1, 0, 0, 1])))
+                    line["vibration"] = round(max(1.5, min(9.5, line["vibration"] + random.choice([-0.3, -0.1, 0, 0.1, 0.3]))), 1)
                     line["efficiency"] = max(60, min(100, line["efficiency"] + random.choice([-1, 0, 1])))
                     
                     # Check for anomalies on Line 3 to feed predictive maintenance demo
-                    if line["id"] == 3 and line["temp"] > 82 and not STATE["predictive_maintenance"]:
+                    if line["id"] == 3 and line["temp"] > 44 and not STATE["predictive_maintenance"]:
                         STATE["predictive_maintenance"].append({
                             "line_id": 3,
                             "anomaly": "High Vibration & Temperature detected",
-                            "rul": round(random.uniform(5, 15), 1),
+                            "rul": round(random.uniform(24, 48), 1),
                             "recommended": "Replace belt & lubricate bearings"
                         })
             
             # Carbon updates
-            STATE["carbon"]["total_co2"] += random.randint(5, 15)
+            STATE["carbon"]["total_co2"] += random.randint(1, 3)
             
             # Live negotiation simulation
             if STATE["negotiation"]["status"] == "Negotiating":
                 cur_bid = STATE["negotiation"]["current_bid"]
-                if cur_bid > 210:
-                    new_bid = cur_bid - random.randint(5, 12)
+                if cur_bid > 212:
+                    new_bid = cur_bid - random.randint(3, 6)
                     STATE["negotiation"]["current_bid"] = new_bid
                     STATE["negotiation"]["logs"].append(f"Supplier countered: {new_bid} BDT/meter")
                     STATE["negotiation"]["logs"].append(f"AI Agent proposed: {new_bid - 5} BDT/meter")
                 else:
                     STATE["negotiation"]["status"] = "Completed"
-                    STATE["negotiation"]["logs"].append("Agreement reached at 205 BDT/meter!")
-                    add_blockchain_block("Negotiation Completed", "Agreed on 205 BDT/meter with Supplier B.")
+                    STATE["negotiation"]["logs"].append("Agreement reached at 212 BDT/meter (target was 205)!")
+                    add_blockchain_block("Negotiation Completed", "Agreed on 212 BDT/meter with Supplier B; manager approval recorded.")
             
             # Send periodic activity or approval
             payload = {
@@ -337,19 +386,21 @@ async def websocket_endpoint(websocket: WebSocket):
                     {"name": "Production Agent", "status": "Online", "cpu": random.randint(50, 90), "confidence": random.randint(80, 95)},
                     {"name": "Logistics Agent", "status": "Online", "cpu": random.randint(20, 60), "confidence": random.randint(90, 99)},
                     {"name": "Quality Agent", "status": "Online", "cpu": random.randint(60, 95), "confidence": random.randint(85, 96)},
+                    {"name": "Negotiation Agent", "status": "Online", "cpu": random.randint(18, 45), "confidence": random.randint(84, 94)},
+                    {"name": "Sustainability Agent", "status": "Online", "cpu": random.randint(15, 40), "confidence": random.randint(82, 93)},
                 ]
                 
                 # Predict new chart data point
                 chart_time += 1
                 new_chart_point = {
                     "time": f"10:{chart_time if chart_time > 9 else f'0{chart_time}'}",
-                    "price": random.randint(180, 250),
+                    "price": random.randint(192, 218),
                     "efficiency": random.randint(70, 98)
                 }
                 payload["chartData"] = new_chart_point
                 
                 # Mock activity
-                act = random.choice([
+                templates = [
                     {
                         "agent": "Procurement Agent",
                         "action": "Updated raw materials inventory projection based on weather forecasts",
@@ -368,7 +419,10 @@ async def websocket_endpoint(websocket: WebSocket):
                         "reason": "Optimize thread curing time",
                         "type": "success"
                     }
-                ])
+                ]
+                last_action = STATE["activities"][0]["action"] if STATE["activities"] else ""
+                choices = [t for t in templates if t["action"] != last_action] or templates
+                act = random.choice(choices)
                 new_act = {**act, "id": counter, "time": "Just now"}
                 STATE["activities"].insert(0, new_act)
                 if len(STATE["activities"]) > 10:
@@ -377,7 +431,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 counter += 1
             
             # Occasionally generate a new approval with unique ID
-            if random.random() < 0.15:
+            if random.random() < 0.08 and len(STATE["approvals"]) < 3:
                 approval_template = random.choice([
                     {
                         "agent": "Logistics Agent",
@@ -400,8 +454,8 @@ async def websocket_endpoint(websocket: WebSocket):
                 payload["approval"] = new_approval
             
             # Update metrics
-            STATE["metrics"]["ordersProcessed"] += random.randint(1, 5)
-            STATE["metrics"]["costSaved"] += random.randint(2000, 8000)
+            STATE["metrics"]["ordersProcessed"] += random.choice([0, 0, 0, 1])
+            STATE["metrics"]["costSaved"] += random.choice([0, 0, 120, 250, 450])
             STATE["metrics"]["agentsActive"] = 6
             payload["metrics"] = STATE["metrics"]
 

@@ -5,7 +5,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 
 export default function Dashboard() {
   const [activities, setActivities] = useState([
-    { id: 1, agent: "Procurement Agent", action: "Automatically ordered 5000m cotton from Supplier X", reason: "Predicted 15% price hike in next 2 weeks", type: "success", time: "Just now" },
+    { id: 1, agent: "Procurement Agent", action: "Prepared a 5,000 m cotton purchase order — awaiting approval", reason: "Forecast suggests a 4–6% price rise in 2 weeks (confidence 81%)", type: "success", time: "Just now" },
     { id: 2, agent: "Production Agent", action: "Reduced machine speed on Line 3 by 20%", reason: "Detected quality anomaly in fabric", type: "warning", time: "1 min ago" }
   ]);
   const [chartData, setChartData] = useState([
@@ -23,20 +23,20 @@ export default function Dashboard() {
     { name: "Quality Agent", status: "Online", cpu: 81, confidence: 89 }
   ]);
   const [approvals, setApprovals] = useState([
-    { id: 101, agent: "Procurement Agent", title: "High-Value Material Order", description: "Approve $120,000 order for Premium Silk from Supplier Z? (AI Confidence: 94%)", impact: "High" },
-    { id: 102, agent: "Production Agent", title: "Halt Line 4 Production", description: "Halt Line 4? Defect rate exceeded 15% threshold in last hour.", impact: "Critical" }
+    { id: 101, agent: "Procurement Agent", title: "High-Value Material Order", description: "Approve an $18,400 cotton order from Supplier Z? Above the BDT 50,000 approval limit. Confidence 88%.", impact: "High" },
+    { id: 102, agent: "Production Agent", title: "Slow Line 3 and Inspect", description: "Line 3 defect rate is 4.2%, above the 3% limit. Confidence 91%.", impact: "Critical" }
   ]);
   const [metrics, setMetrics] = useState({
-    ordersProcessed: 4320,
-    costSaved: 1250000,
+    ordersProcessed: 128,
+    costSaved: 184500,
     agentsActive: 6
   });
   const [digitalTwin, setDigitalTwin] = useState([
-    { id: 1, name: "Line 1 - Cutting", status: "Running", efficiency: 89, temp: 68, speed: 95, error_rate: 0.8, vibration: 14 },
-    { id: 2, name: "Line 2 - Sewing A", status: "Running", efficiency: 92, temp: 71, speed: 100, error_rate: 1.1, vibration: 18 },
-    { id: 3, name: "Line 3 - Sewing B", status: "Running", efficiency: 74, temp: 84, speed: 80, error_rate: 4.2, vibration: 42 },
-    { id: 4, name: "Line 4 - Finishing", status: "Running", efficiency: 95, temp: 65, speed: 105, error_rate: 0.5, vibration: 11 },
-    { id: 5, name: "Line 5 - Packaging", status: "Running", efficiency: 91, temp: 67, speed: 98, error_rate: 0.7, vibration: 12 }
+    { id: 1, name: "Line 1 - Cutting", status: "Running", efficiency: 89, temp: 36, speed: 95, error_rate: 0.8, vibration: 2.4 },
+    { id: 2, name: "Line 2 - Sewing A", status: "Running", efficiency: 92, temp: 38, speed: 100, error_rate: 1.1, vibration: 3.1 },
+    { id: 3, name: "Line 3 - Sewing B", status: "Running", efficiency: 74, temp: 46, speed: 80, error_rate: 4.2, vibration: 7.8 },
+    { id: 4, name: "Line 4 - Finishing", status: "Running", efficiency: 95, temp: 35, speed: 105, error_rate: 0.5, vibration: 2.0 },
+    { id: 5, name: "Line 5 - Packaging", status: "Running", efficiency: 91, temp: 34, speed: 98, error_rate: 0.7, vibration: 2.2 }
   ]);
   const [blockchain, setBlockchain] = useState([
     { index: 0, timestamp: "10:00", event: "Genesis Block", details: "RMG Orchestrator Ledger Initialized", hash: "00008fa9e2a843efc", prev_hash: "0" }
@@ -44,23 +44,23 @@ export default function Dashboard() {
   const [negotiation, setNegotiation] = useState({
     status: "Idle",
     item: "Premium Cotton Fabric",
-    current_bid: 240,
+    current_bid: 224,
     logs: [
-      "AI Agent proposed initial target: 200 BDT/meter",
-      "Supplier A rejected: minimum threshold 260 BDT/meter"
+      "Target price set by manager: 205 BDT/meter",
+      "Supplier A opening offer: 232 BDT/meter"
     ]
   });
-  const [carbon, setCarbon] = useState({ total_co2: 14250, reduction_rate: 12.4, intensity: 2.1, energy_mix: { solar: 35, grid: 65 } });
+  const [carbon, setCarbon] = useState({ total_co2: 1840, reduction_rate: 12.4, intensity: 2.1, energy_mix: { solar: 35, grid: 65 } });
   const [predictiveMaintenance, setPredictiveMaintenance] = useState([
-    { line_id: 3, anomaly: "High Vibration & Temperature detected", rul: 14.5, recommended: "Replace belt & lubricate bearings" }
+    { line_id: 3, anomaly: "High Vibration & Temperature detected", rul: 38, recommended: "Replace belt & lubricate bearings" }
   ]);
   const [smartContracts, setSmartContracts] = useState([
-    { id: "SC-9912", party: "Fabric Co", terms: "Quality > 95%, On-time Delivery", payout: "15,000 USD", status: "Pending Verification" }
+    { id: "SC-9912", party: "Fabric Co", terms: "Quality > 95%, On-time Delivery", payout: "4,250 USD", status: "Pending Verification" }
   ]);
   const [rlOptimization, setRlOptimization] = useState({
     reward_history: [10, 25, 42, 60, 85, 95, 110, 118, 125, 128],
     optimal_action: "Rerouted Shipment from Port Dhaka to Chittagong to minimize congestion delay",
-    efficiency_gain: 18.5
+    efficiency_gain: 6.8
   });
   const [federatedLearning, setFederatedLearning] = useState([
     { node: "Dhaka Factory", status: "Active", weights_sent: true, local_accuracy: 92.4 },
@@ -128,8 +128,8 @@ export default function Dashboard() {
             setFederatedLearning(message.federated_learning || []);
             setApprovals(message.approvals || []);
             setMetrics(message.metrics || {
-              ordersProcessed: 4320,
-              costSaved: 1250000,
+              ordersProcessed: 128,
+              costSaved: 184500,
               agentsActive: 6
             });
           } else if (message.type === 'update') {
@@ -190,24 +190,26 @@ export default function Dashboard() {
   };
 
   const handleApprove = (id) => {
+    const item = approvals.find(a => a.id === id);
     setApprovals(prev => prev.filter(a => a.id !== id));
     setActivities(prev => [{
       id: Date.now(),
       agent: 'Human-in-the-Loop',
-      action: 'Approved critical AI decision',
-      reason: 'Manual override confirmed',
+      action: `Approved: ${item ? item.title : 'agent proposal'}`,
+      reason: 'Human approval recorded in audit trail',
       time: 'Just now',
       type: 'success'
     }, ...prev].slice(0, 8));
   };
 
   const handleReject = (id) => {
+    const item = approvals.find(a => a.id === id);
     setApprovals(prev => prev.filter(a => a.id !== id));
     setActivities(prev => [{
       id: Date.now(),
       agent: 'Human-in-the-Loop',
-      action: 'Rejected critical AI decision',
-      reason: 'Manual override confirmed',
+      action: `Rejected: ${item ? item.title : 'agent proposal'}`,
+      reason: 'Human decision recorded; agent must revise the proposal',
       time: 'Just now',
       type: 'warning'
     }, ...prev].slice(0, 8));
@@ -222,13 +224,13 @@ export default function Dashboard() {
               Agentic AI Supply Chain Orchestrator
             </h1>
             <p className="text-gray-400 text-lg">
-              Autonomous AI Agents Managing Your RMG Factory in Real-Time
+              Pilot simulation with sample factory data — human approval for every risky decision
             </p>
           </div>
           <div className="flex items-center gap-2 px-4 py-2 bg-indigo-500/10 rounded-full border border-indigo-500/20">
             <div className={`w-2 h-2 rounded-full ${backendConnected ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}`}></div>
             <span className="text-sm font-medium text-indigo-300">
-              {backendConnected ? 'System Online' : 'Backend Disconnected'}
+              {backendConnected ? 'Pilot System Online' : 'Sample Data Mode'}
             </span>
           </div>
         </div>
@@ -261,9 +263,9 @@ export default function Dashboard() {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <MetricCard icon={<Activity className="text-indigo-400" />} label="Orders Processed" value={metrics.ordersProcessed.toLocaleString()} color="indigo" />
-        <MetricCard icon={<TrendingUp className="text-emerald-400" />} label="Cost Saved (BDT)" value={metrics.costSaved.toLocaleString()} color="emerald" />
-        <MetricCard icon={<Zap className="text-amber-400" />} label="Active Autonomous Agents" value={metrics.agentsActive} color="amber" />
+        <MetricCard icon={<Activity className="text-indigo-400" />} label="Order Lines Monitored (this shift)" value={metrics.ordersProcessed.toLocaleString()} color="indigo" />
+        <MetricCard icon={<TrendingUp className="text-emerald-400" />} label="Estimated Saving (BDT, pilot)" value={metrics.costSaved.toLocaleString()} color="emerald" />
+        <MetricCard icon={<Zap className="text-amber-400" />} label="Active Agents (human-supervised)" value={metrics.agentsActive} color="amber" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -271,7 +273,7 @@ export default function Dashboard() {
           <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-800 backdrop-blur-sm">
             <h2 className="text-xl font-semibold mb-6 flex items-center gap-2 text-gray-200">
               <TrendingUp size={20} className="text-indigo-400" />
-              Real-Time Global Fabric Price Prediction
+              Fabric Price Forecast (sample index, BDT/meter)
             </h2>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -432,9 +434,10 @@ export default function Dashboard() {
               <ShieldAlert size={20} className="text-rose-400" />
               Action Center
             </h2>
+            <p className="text-xs text-gray-400 mb-4">Rule: any action costing over BDT 50,000, stopping a line, or quarantining fabric needs human approval.</p>
             <div className="space-y-4">
               {approvals.length === 0 ? (
-                <div className="text-gray-500 text-sm text-center py-4 bg-gray-900/50 rounded-lg border border-gray-800">No pending approvals. AI is handling everything seamlessly.</div>
+                <div className="text-gray-500 text-sm text-center py-4 bg-gray-900/50 rounded-lg border border-gray-800">No pending approvals. Agents will ask here before any risky or costly action.</div>
               ) : (
                 approvals.map((approval) => (
                   <div key={approval.id} className="bg-gray-800/80 rounded-lg p-4 border border-rose-500/30 animate-in fade-in slide-in-from-right-4 duration-300">
@@ -509,7 +512,7 @@ export default function Dashboard() {
             </h2>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <MetricCard icon={<Leaf className="text-emerald-400" />} label="Total CO2 (kg)" value={carbon.total_co2.toLocaleString()} color="emerald" />
+                <MetricCard icon={<Leaf className="text-emerald-400" />} label="CO2 Today (kg, estimated)" value={carbon.total_co2.toLocaleString()} color="emerald" />
                 <MetricCard icon={<TrendingUp className="text-cyan-400" />} label="Reduction Rate" value={`${carbon.reduction_rate}%`} color="emerald" />
               </div>
               <div className="space-y-2">
